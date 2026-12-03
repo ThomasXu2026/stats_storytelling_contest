@@ -1,0 +1,101 @@
+<style>
+  .model-scrolly {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:1rem;align-items:start}
+  .model-scrolly .model-panel {position:sticky;top:4rem;z-index:2;background:#fffef8;border:1px solid #cad8cb;
+    border-radius:.7rem;padding:.85rem;box-shadow:0 4px 16px #18282012;color:#182820}
+  .model-scrolly .model-panel h3 {font-size:1rem;margin:0 0 .5rem;padding:0}
+  .model-scrolly .plot {position:relative;margin-left:5.85rem}
+  .model-scrolly .model-row {height:1.8rem;border-bottom:1px solid #d7e1d7;position:relative}
+  .model-scrolly .model-row[data-active=true] {background:#dcebd2}
+  .model-scrolly .model-row span {font-size:.8rem;position:absolute;top:.3rem;left:-5.65rem;font-weight:700;white-space:nowrap}
+  .model-scrolly .model-row i {display:block;position:absolute;left:var(--point);top:50%;width:.67rem;height:.67rem;
+    border-radius:50%;background:#62766b;transform:translate(-50%,-50%)}
+  .model-scrolly .model-row[data-active=true] i {background:#087254;box-shadow:0 0 0 3px #0872542e}
+  .model-scrolly .threshold {position:absolute;top:0;bottom:0;left:78.32%;border-left:1px dashed #52675e}
+  .model-scrolly .axis {display:flex;justify-content:space-between;font-size:.72rem;margin:.3rem 0 .4rem 5.85rem;color:#465b51}
+  .model-scrolly .plot-detail {font-size:.84rem;margin:0;min-height:2.6em}
+  .model-scrolly .model-step {min-height:20rem;display:flex;flex-direction:column;justify-content:center;
+    padding:1rem .25rem}
+  .model-scrolly .model-step h3 {margin:.15rem 0 .5rem;padding:0;font-size:1.28rem}
+  .model-scrolly .model-step p {margin:0}
+  .model-scrolly .model-step small {color:#087254;font-weight:750}
+  @media(max-width:650px) {
+    .model-scrolly {grid-template-columns:1fr;gap:0}
+    .model-scrolly .model-panel {top:3.65rem}
+    .model-scrolly .model-step {min-height:17rem;justify-content:center}
+  }
+  @media(max-height:500px) {.model-scrolly .model-panel {position:static}}
+</style>
+<section class="model-scrolly" aria-label="Interaction by model">
+  <div class="model-panel">
+    <h3>How strongly do the groups appear to differ?</h3>
+    <div class="plot" aria-hidden="true">
+      <div class="model-row" data-active="true" style="--point:__M2_POSITION__%"><span>Starting point</span><i></i></div>
+      <div class="model-row" style="--point:__M3_POSITION__%"><span>More details</span><i></i></div>
+      <div class="model-row" style="--point:__M4_POSITION__%"><span>Time revised</span><i></i></div>
+      <div class="threshold"></div>
+    </div>
+    <div class="axis" aria-hidden="true"><span>0.000001</span><span>0.0001</span><span>0.01</span><span>1</span></div>
+    <p class="plot-detail" aria-hidden="true">Starting point · 0.0000054<br>Dashed line at 0.05 marks a common reference for judging evidence.</p>
+  </div>
+  <div>
+    <article class="model-step" data-model="Starting point" data-p="0.0000054">
+      <small>Starting comparison</small>
+      <h3>The groups looked different at first</h3>
+      <p>We compared visits with similar numbers of product pages viewed and accounted for whether they happened on a weekend. With those details included, the number was <strong>0.0000054</strong>, strong evidence that time and buying were linked differently for new and returning visitors.</p>
+    </article>
+    <article class="model-step" data-model="More details" data-p="0.00126">
+      <small>More visit details</small>
+      <h3>Adding more details narrowed the case for a difference</h3>
+      <p>We also accounted for the month, the type of traffic that brought someone to the store, the kinds of pages they visited, and how often people left from those pages. The number rose to <strong>0.00126</strong>. The evidence for a difference was weaker.</p>
+    </article>
+    <article class="model-step" data-model="Time treated differently" data-p="0.120">
+      <small>A different way to count time</small>
+      <h3>An extra ten minutes may matter more early on</h3>
+      <p>In the last version, going from 10 to 20 minutes got more weight than going from 60 to 70. With the same visit details included, the number rose to <strong>0.120</strong>. At this point the evidence was too weak to conclude that time was linked to buying differently for the two groups.</p>
+    </article>
+  </div>
+</section>
+<script>
+(() => {
+  const section = document.currentScript?.previousElementSibling ??
+    document.querySelector(".model-scrolly");
+  if (!section?.matches(".model-scrolly")) return;
+  const panel = section.querySelector(".model-panel");
+  const rows = [...section.querySelectorAll(".model-row")];
+  const steps = [...section.querySelectorAll(".model-step")];
+  const detail = section.querySelector(".plot-detail");
+  const scrollContainer = section.closest('[data-testid="stMain"]');
+  let frame = 0;
+  let previous = -1;
+  // Streamlit can replace the element on a rerun. Clean up listeners for the old element.
+  window.browsingModelCleanup?.();
+  const update = () => {
+    frame = 0;
+    const line = Math.min(window.innerHeight * .85,
+      Math.max(window.innerHeight * .57, panel.getBoundingClientRect().bottom + 36));
+    let current = 0;
+    steps.forEach((step, index) => {
+      if (step.querySelector("h3").getBoundingClientRect().top <= line) current = index;
+    });
+    if (current === previous) return;
+    previous = current;
+    rows.forEach((row, index) => row.dataset.active = String(index === current));
+    const {model, p} = steps[current].dataset;
+    detail.replaceChildren(model + " · " + p, document.createElement("br"),
+      "Dashed line at 0.05 marks a common reference for judging evidence.");
+  };
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+  scrollContainer?.addEventListener("scroll", schedule, {passive:true});
+  window.addEventListener("scroll", schedule, {passive:true});
+  window.addEventListener("resize", schedule);
+  window.browsingModelCleanup = () => {
+    scrollContainer?.removeEventListener("scroll", schedule);
+    window.removeEventListener("scroll", schedule);
+    window.removeEventListener("resize", schedule);
+    cancelAnimationFrame(frame);
+  };
+  schedule();
+})();
+</script>

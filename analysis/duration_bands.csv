@@ -1,0 +1,11 @@
+"band","visitor","sessions","purchases"
+"0–<5","New_Visitor",682,86
+"5–<10","New_Visitor",397,105
+"10–<20","New_Visitor",366,133
+"20–<40","New_Visitor",195,77
+"40+","New_Visitor",54,21
+"0–<5","Returning_Visitor",3434,138
+"5–<10","Returning_Visitor",1593,199
+"10–<20","Returning_Visitor",2005,347
+"20–<40","Returning_Visitor",1925,357
+"40+","Returning_Visitor",1594,429
