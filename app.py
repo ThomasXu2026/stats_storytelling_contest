@@ -132,6 +132,11 @@ def odds_section(contrasts):
         "the estimate is **26% higher**."
     )
     st.markdown(
+        "**What this means:** Longer browsing was linked to a higher chance of purchase "
+        "in both groups. This comparison did not give us clear evidence that the link "
+        "was stronger for new visitors than for returning visitors."
+    )
+    st.markdown(
         "**What are odds?** If 20 out of 100 visits end in a purchase, there are 20 purchases "
         "for every 80 visits without a purchase. A 36% increase in those odds would take the "
         "purchase rate from 20% to about 25% in this example. The starting rate determines "
