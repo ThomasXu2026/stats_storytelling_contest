@@ -176,7 +176,6 @@ def odds_section(contrasts):
         "marks equal purchase odds at 10 and 20 minutes. Comparing the two groups directly "
         "requires the separate test in the previous section."
     )
-    st.info("The latest comparison is provisional and is still being reviewed by our team.")
 
 
 st.set_page_config(page_title="Does Browsing Longer Mean Buying More?", layout="centered")
